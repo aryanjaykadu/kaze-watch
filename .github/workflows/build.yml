@@ -1,0 +1,26 @@
+name: Build Kaze
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    name: iPhone and Apple Watch
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile both targets without signing
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcodebuild -project Kaze.xcodeproj -scheme Kaze -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          ls -l build/Build/Products/Release-iphoneos/Kaze.app/Watch/KazeWatch.app/Waterline.mp3
