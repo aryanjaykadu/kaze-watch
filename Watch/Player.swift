@@ -181,16 +181,23 @@ final class Player: NSObject, ObservableObject, AVAudioPlayerDelegate {
         }
     }
 
-    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        guard player === audio else { return }
-        if flag { skip(1, finished: true) }
-        else { pause(); issue = "This song stopped before it finished." }
+    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        let completed = ObjectIdentifier(player)
+        Task { @MainActor [weak self] in
+            guard let self, let audio = self.audio, ObjectIdentifier(audio) == completed else { return }
+            if flag { self.skip(1, finished: true) }
+            else { self.pause(); self.issue = "This song stopped before it finished." }
+        }
     }
 
-    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
-        guard player === audio else { return }
-        pause()
-        issue = error?.localizedDescription ?? "Couldn’t decode this song."
+    nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        let failed = ObjectIdentifier(player)
+        let message = error?.localizedDescription ?? "Couldn’t decode this song."
+        Task { @MainActor [weak self] in
+            guard let self, let audio = self.audio, ObjectIdentifier(audio) == failed else { return }
+            self.pause()
+            self.issue = message
+        }
     }
 
     private func publish() {

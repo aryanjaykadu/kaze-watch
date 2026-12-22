@@ -99,7 +99,8 @@ struct LibraryView: View {
         List {
             VStack(alignment: .leading, spacing: 2) {
                 Text("On Watch").font(.headline)
-                Text("\(library.songs.count) songs · \(library.space)").font(.caption2).foregroundStyle(.secondary)
+                Text(library.songs.count == 1 ? "1 built-in song" : "\(library.songs.count) songs · \(library.space)")
+                    .font(.caption2).foregroundStyle(.secondary)
             }.listRowBackground(Color.clear)
             if library.working { ProgressView("Importing") }
             DownloadRow(transfers: transfers)
@@ -144,7 +145,6 @@ struct LibraryView: View {
 
 struct PlaybackOptions: View {
     @ObservedObject var player: Player
-    @ObservedObject var library: Library
     var body: some View {
         List {
             Text("Playback").font(.headline).listRowBackground(Color.clear)

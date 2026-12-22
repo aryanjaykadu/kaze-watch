@@ -56,7 +56,7 @@ struct KazeWatch: App {
             TabView(selection: $page) {
                 LibraryView(library: library, player: player, transfers: transfers, page: $page).tag(0)
                 NowPlaying(player: player, library: library, page: $page).tag(1)
-                PlaybackOptions(player: player, library: library).tag(2)
+                PlaybackOptions(player: player).tag(2)
             }
             .tabViewStyle(.page)
             .tint(.surf)

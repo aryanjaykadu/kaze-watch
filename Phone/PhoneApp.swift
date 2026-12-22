@@ -35,7 +35,7 @@ struct TransferView: View {
                         Seascape()
                         LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .top, endPoint: .bottom)
                         VStack(alignment: .leading, spacing: 7) {
-                            Label(transfers.watchReady ? "Watch connected" : "Waiting for watch",
+                            Label(transfers.watchReady ? "Watch app installed" : "Waiting for watch",
                                   systemImage: "applewatch").font(.subheadline.weight(.medium))
                             Text("Your music, offline.").font(.title2.bold())
                             Text("Choose an MP3, then tap the watch beside it to send a copy.")
