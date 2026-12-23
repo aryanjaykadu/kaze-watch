@@ -7,7 +7,8 @@ float h1(vec2 p){ p=fract(p*vec2(127.31,311.77)); p+=dot(p,p.yx+34.53); return f
 vec2 h2(vec2 p){ return vec2(h1(p),h1(p+17.17)); }
 float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return n2(p)*.55+n2(p*2.03+7.1)*.28+n2(p*4.1+3.7)*.17; }
-float puff(vec2 p){ vec2 i=floor(p),f=fract(p); float d=9.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y),q=g+.5+.38*(h2(i+g)-.5)*2.-f; d=min(d,dot(q,q)); } return 1.-sqrt(d); }
+vec2 cell(vec2 g){ return g+.5+.3*(h2(g)*2.-1.); }
+float puff(vec2 p){ vec2 i=floor(p-.5); vec2 a=cell(i)-p,b=cell(i+vec2(1,0))-p,c=cell(i+vec2(0,1))-p,d=cell(i+vec2(1,1))-p; return 1.-sqrt(min(min(dot(a,a),dot(b,b)),min(dot(c,c),dot(d,d)))); }
 float billow(vec2 p){ return puff(p)*.6+puff(p*2.13+4.7)*.28+puff(p*4.4+9.1)*.14; }
 /* One bank of clouds: heaped on top, flat below. Returns shade in x, coverage in y. */
 vec2 bank(vec2 p,float base,float height,float scale,float seed){
@@ -49,12 +50,18 @@ const pack = (s: Scene) => [...s.colours.flatMap(rgb), ...s.sun, s.stars, s.sea,
 export class Painter {
   private gl: WebGL2RenderingContext; private at: Record<string, WebGLUniformLocation | null> = {}; private now: number[]; private goal: number[]; private pan = 0; private panGoal = 0; private floor = 0; private floorGoal = 0; private raf = 0; private last = 0; private time = 40; private beat = 0; private scale: number; private slow = 0; private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   feed: () => number = () => 0;
-  constructor(private canvas: HTMLCanvasElement, first: Scene) {
+  constructor(private canvas: HTMLCanvasElement, first: Scene, onFail: () => void = () => undefined) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) throw new Error('no webgl2'); this.gl = gl;
-    const make = (type: number, source: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; };
-    const p = gl.createProgram()!; gl.attachShader(p, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2.-1.,0.,1.); }')); gl.attachShader(p, make(gl.FRAGMENT_SHADER, PAINT)); gl.linkProgram(p); gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray());
-    for (const n of ['res', 't', 'pan', 'beat', 'floorY', 'stars', 'sea', 'mist', 'cover', 'flowers', 'tree', 'sun', 'C']) this.at[n] = gl.getUniformLocation(p, n);
-    this.now = pack(first); this.goal = [...this.now]; this.scale = Math.min(devicePixelRatio, 2) * 0.62; this.raf = requestAnimationFrame(this.frame);
+    const make = (type: number, source: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, source); gl.compileShader(s); return s; };
+    const p = gl.createProgram()!; gl.attachShader(p, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){ vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(v*2.-1.,0.,1.); }')); gl.attachShader(p, make(gl.FRAGMENT_SHADER, PAINT)); gl.linkProgram(p); this.now = pack(first); this.goal = [...this.now]; this.scale = Math.min(devicePixelRatio, 2) * 0.62;
+    // Preparing the brushes can take a phone a second or two, so let it happen off to the side and look in now and then.
+    const quiet = gl.getExtension('KHR_parallel_shader_compile'), begin = () => {
+      if (quiet && !gl.getProgramParameter(p, quiet.COMPLETION_STATUS_KHR)) { this.raf = requestAnimationFrame(begin); return; }
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error('Kaze could not paint:', gl.getProgramInfoLog(p)); onFail(); return; }
+      gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray()); for (const n of ['res', 't', 'pan', 'beat', 'floorY', 'stars', 'sea', 'mist', 'cover', 'flowers', 'tree', 'sun', 'C']) this.at[n] = gl.getUniformLocation(p, n);
+      this.raf = requestAnimationFrame((ms) => { this.frame(ms); canvas.classList.add('painted'); });
+    };
+    this.raf = requestAnimationFrame(begin);
   }
   /** Walks to another place. `step` is how far, in songs. */
   visit(scene: Scene, step = 0) { this.goal = pack(scene); this.panGoal += step * 1.55; if (this.calm) { this.now = [...this.goal]; this.pan = this.panGoal; } }

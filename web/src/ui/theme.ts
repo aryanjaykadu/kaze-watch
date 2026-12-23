@@ -6,5 +6,6 @@ const ROLES = ['primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer',
 export function dress(scene: Scene) {
   const scheme = new SchemeTonalSpot(Hct.fromInt(argbFromHex(scene.seed)), scene.dark, 0), root = document.documentElement.style;
   for (const role of ROLES) root.setProperty(`--md-sys-color-${role.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, hexFromArgb((scheme as DynamicScheme)[role]));
+  ['top', 'middle', 'low'].forEach((n, i) => root.setProperty(`--sky-${n}`, scene.colours[i])); root.setProperty('--grass', scene.colours[9]); root.setProperty('--grass-deep', scene.colours[10]);
   root.colorScheme = scene.dark ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]')?.setAttribute('content', scene.colours[0]);
 }
