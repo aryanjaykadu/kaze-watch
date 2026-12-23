@@ -12,10 +12,11 @@ struct Song: Codable, Identifiable, Equatable {
     let bytes: Int64
     let added: Date
 
-    var isDemo: Bool { id == "waterline" }
+    var isDemo: Bool { Song.builtIn.contains { $0.id == id } }
     var folder: URL { LibraryFiles.music.appendingPathComponent(id, isDirectory: true) }
     var url: URL {
-        if isDemo, let demo = Bundle.main.url(forResource: "Waterline", withExtension: "mp3") { return demo }
+        if id == "waterline", let demo = Bundle.main.url(forResource: "Waterline", withExtension: "mp3") { return demo }
+        if isDemo, let song = Bundle.main.url(forResource: id, withExtension: "mp3", subdirectory: "songs") { return song }
         return folder.appendingPathComponent("audio.mp3")
     }
     var cover: URL { folder.appendingPathComponent("cover.jpg") }
@@ -23,6 +24,19 @@ struct Song: Codable, Identifiable, Equatable {
 
     static let demo = Song(id: "waterline", title: "At the Waterline", artist: "Kaze",
                            duration: 36, bytes: 0, added: .distantPast)
+    /// Songs composed for Kaze. They come with the watch app.
+    static let builtIn: [Song] = [demo] + [
+        ("brick-by-brick", "Brick by Brick", 46.98),
+        ("overclock", "Overclock", 45.0),
+        ("nave", "Nave", 48.0),
+        ("coin-door", "Coin Door", 38.94),
+        ("benthic", "Benthic", 48.0),
+        ("perigee", "Perigee", 48.0),
+        ("dust-jacket", "Dust Jacket", 47.0),
+        ("kerosene", "Kerosene", 43.48),
+        ("podium", "Podium", 48.0),
+        ("windowsill", "Windowsill", 46.41)
+    ].map { Song(id: $0.0, title: $0.1, artist: "Kaze", duration: $0.2, bytes: 0, added: .distantPast) }
     static func clock(_ interval: TimeInterval) -> String {
         let seconds = interval.isFinite ? max(Int(interval), 0) : 0
         return String(format: "%d:%02d", seconds / 60, seconds % 60)
@@ -158,7 +172,7 @@ final class Library: ObservableObject {
 
     init() {
         #if os(watchOS)
-        songs.append(.demo)
+        songs.append(contentsOf: Song.builtIn)
         #endif
     }
 

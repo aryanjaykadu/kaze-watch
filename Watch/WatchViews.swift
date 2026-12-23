@@ -6,83 +6,72 @@ struct NowPlaying: View {
     @Binding var page: Int
     @State private var showVolume = false
     @State private var hideVolume: Task<Void, Never>?
+    @Environment(\.isLuminanceReduced) private var dimmed
+    @Environment(\.accessibilityReduceMotion) private var calm
 
     var body: some View {
+        let live = player.playing || player.connecting
+        let tint = Art.colour(player.song, \.primary, .surf)
         GeometryReader { proxy in
-            let compact = proxy.size.height < 190
-            let diameter: CGFloat = compact ? 46 : 54
-            ZStack {
-                Cover(song: player.song)
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .scaleEffect(1.48)
-                    .blur(radius: player.song.isDemo ? 0 : 9)
-                    .overlay(LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.52), .black],
-                                            startPoint: .top, endPoint: .bottom))
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
-                VStack(spacing: 3) {
-                    HStack {
-                        Button { page = 0 } label: { Image(systemName: "music.note.list").frame(width: 36, height: 30) }
-                            .accessibilityLabel("Library")
-                        Spacer()
-                        Button { library.toggle(player.song) } label: {
-                            Image(systemName: library.favorites.contains(player.song.id) ? "heart.fill" : "heart")
-                                .foregroundStyle(Color.surf).frame(width: 36, height: 30)
-                        }.accessibilityLabel(library.favorites.contains(player.song.id) ? "Unlike" : "Like")
-                    }.font(.body.weight(.medium)).padding(.horizontal, 8)
-                    Spacer(minLength: 0)
-                    Text(player.song.title).font(.system(size: compact ? 16 : 19, weight: .semibold, design: .rounded))
-                        .lineLimit(1).minimumScaleFactor(0.72).padding(.horizontal, 4)
-                    Text(player.connecting ? "Choosing output…" : player.song.artist)
-                        .font(.caption).lineLimit(1).foregroundStyle(.white.opacity(0.83))
-                    Spacer(minLength: 0)
-                    HStack(spacing: 4) {
-                        Button { player.skip(-1) } label: {
-                            Image(systemName: "backward.fill").frame(width: 40, height: 42)
-                        }.accessibilityLabel("Previous")
-                        Button { player.toggle() } label: {
-                            Image(systemName: player.playing || player.connecting ? "pause.fill" : "play.fill")
-                                .font(.title3).foregroundStyle(.black).frame(width: diameter, height: diameter)
-                                .background(Color.surf, in: Circle())
-                        }.accessibilityLabel(player.playing || player.connecting ? "Pause" : "Play")
-                        Button { player.skip(1) } label: {
-                            Image(systemName: "forward.fill").frame(width: 40, height: 42)
-                        }.accessibilityLabel("Next")
-                    }.font(.headline)
-                    Spacer(minLength: 0)
-                    VStack(spacing: 2) {
-                        ProgressView(value: showVolume ? player.gain : min(player.seconds / player.song.duration, 1))
-                            .progressViewStyle(.linear).tint(.surf)
-                        if showVolume {
-                            Label("\(Int((player.gain*100).rounded()))%", systemImage: "speaker.wave.2.fill")
-                        } else {
-                            HStack {
-                                Text(Song.clock(player.seconds))
-                                Spacer()
-                                Text(Song.clock(player.song.duration))
-                            }
+            let w = proxy.size.width, h = proxy.size.height
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: dimmed || calm)) { timeline in
+                let time = calm ? 0 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 7200)
+                ZStack {
+                    Painting(place: Art.place(player.song), time: time).id(Art.place(player.song))
+                        .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
+                    LinearGradient(stops: [.init(color: .black.opacity(0.42), location: 0), .init(color: .clear, location: 0.36),
+                                           .init(color: .clear, location: 0.55), .init(color: .black.opacity(0.7), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                    Listener(outfit: Art.outfit(player.song), awake: live, time: time)
+                        .frame(width: h * 0.4, height: h * 0.4 * 408 / 336).position(x: w / 2, y: h * 0.485)
+                        .onTapGesture { player.toggle() }
+                    VStack(spacing: 0) {
+                        Text(player.song.title).font(.system(size: h * 0.082, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(player.connecting ? "Choosing output…" : player.song.artist).font(.system(size: h * 0.058, weight: .semibold, design: .rounded)).lineLimit(1).opacity(0.88)
+                        Spacer(minLength: 0)
+                        ZStack {
+                            if showVolume { Label("\(Int((player.gain * 100).rounded()))%", systemImage: "speaker.wave.2.fill").font(.system(size: 13, weight: .bold, design: .rounded)) }
+                            else { WavyBar(value: player.seconds / max(player.song.duration, 1), time: time, moving: player.playing && !calm, tint: tint) }
                         }
+                        .frame(height: 14).padding(.horizontal, w * 0.09)
+                        .accessibilityElement().accessibilityLabel("Position").accessibilityValue(Song.clock(player.seconds))
+                        HStack(spacing: w * 0.05) {
+                            skip(-1, "backward.fill", "Previous", w)
+                            Button { player.toggle() } label: {
+                                Image(systemName: live ? "pause.fill" : "play.fill").font(.system(size: h * 0.105, weight: .bold))
+                                    .foregroundStyle(Art.colour(player.song, \.onPrimary, .black)).contentTransition(.symbolEffect(.replace))
+                                    .frame(width: h * 0.245, height: h * 0.245)
+                                    .background(Cookie(bump: live ? 0.072 : 0, turn: live ? time * 0.34 : 0).fill(tint))
+                            }.accessibilityLabel(live ? "Pause" : "Play")
+                            skip(1, "forward.fill", "Next", w)
+                        }.buttonStyle(.plain).padding(.top, 2)
                     }
-                    .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, compact ? 10 : 15)
+                    .padding(.top, h * 0.045).padding(.bottom, h * 0.035).padding(.horizontal, 8)
+                    .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
                 }
-                .frame(width: proxy.size.width, height: proxy.size.height)
-                .buttonStyle(.plain)
+                .frame(width: w, height: h)
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .focusable()
-            .digitalCrownRotation($player.gain, from: 0, through: 1, by: 0.05, sensitivity: .low,
-                                  isContinuous: false, isHapticFeedbackEnabled: true)
-            .onChange(of: player.gain) { _, _ in
-                showVolume = true
-                hideVolume?.cancel()
-                hideVolume = Task {
-                    try? await Task.sleep(for: .seconds(1.6))
-                    if !Task.isCancelled { showVolume = false }
-                }
+            .animation(.spring(duration: 0.55, bounce: 0.3), value: live)
+            .animation(.easeOut(duration: 0.7), value: player.song)
+        }
+        .ignoresSafeArea()
+        .focusable()
+        .digitalCrownRotation($player.gain, from: 0, through: 1, by: 0.05, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
+        .onChange(of: player.gain) { _, _ in
+            showVolume = true
+            hideVolume?.cancel()
+            hideVolume = Task {
+                try? await Task.sleep(for: .seconds(1.6))
+                if !Task.isCancelled { showVolume = false }
             }
         }
+    }
+
+    private func skip(_ way: Int, _ icon: String, _ name: String, _ w: CGFloat) -> some View {
+        Button { player.skip(way) } label: {
+            Image(systemName: icon).font(.system(size: w * 0.085, weight: .bold)).foregroundStyle(Art.colour(player.song, \.onSecondaryContainer, .white))
+                .frame(width: w * 0.22, height: w * 0.19).background(Art.colour(player.song, \.secondaryContainer, .gray), in: Capsule())
+        }.accessibilityLabel(name)
     }
 }
 
@@ -99,7 +88,7 @@ struct LibraryView: View {
         List {
             VStack(alignment: .leading, spacing: 2) {
                 Text("On Watch").font(.headline)
-                Text(library.songs.count == 1 ? "1 built-in song" : "\(library.songs.count) songs · \(library.space)")
+                Text("\(library.songs.count) songs")
                     .font(.caption2).foregroundStyle(.secondary)
             }.listRowBackground(Color.clear)
             if library.working { ProgressView("Importing") }
@@ -116,7 +105,7 @@ struct LibraryView: View {
                     page = 1
                 } label: {
                     HStack(spacing: 7) {
-                        Cover(song: song).frame(width: 32, height: 32).clipShape(RoundedRectangle(cornerRadius: 7))
+                        Portrait(song: song).frame(width: 36, height: 36).clipShape(Circle())
                         VStack(alignment: .leading) {
                             Text(song.title).lineLimit(1).foregroundStyle(player.song == song ? Color.surf : .white)
                             Text(song.artist).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
@@ -168,5 +157,14 @@ struct PlaybackOptions: View {
             Text("Turn the crown on Now Playing to adjust volume.")
                 .font(.caption2).foregroundStyle(.secondary).listRowBackground(Color.clear)
         }
+    }
+}
+
+/// A song's own cover, or its listener in front of its place.
+struct Portrait: View {
+    let song: Song
+    var body: some View {
+        if !song.isDemo, FileManager.default.fileExists(atPath: song.cover.path) { Cover(song: song) }
+        else { ZStack { Painting(place: Art.place(song)); Listener(outfit: Art.outfit(song), awake: true).padding(2).offset(y: 4) } }
     }
 }

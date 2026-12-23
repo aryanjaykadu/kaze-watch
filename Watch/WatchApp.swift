@@ -60,7 +60,12 @@ struct KazeWatch: App {
             }
             .tabViewStyle(.page)
             .tint(.surf)
-            .onAppear { transfers.start() }
+            .onAppear {
+                transfers.start()
+                #if DEBUG
+                if UserDefaults.standard.bool(forKey: "preview") { player.play() }
+                #endif
+            }
             .onChange(of: library.songs) { _, _ in player.libraryChanged() }
             .onChange(of: phase) { _, value in
                 if value == .active { library.drain() }
