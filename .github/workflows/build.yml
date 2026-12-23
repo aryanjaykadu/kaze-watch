@@ -1,7 +1,9 @@
 name: Build Kaze
 on:
   push:
+    paths: ['Kaze.*/**', 'Kaze.xcconfig', 'Phone/**', 'Shared/**', 'Watch/**', 'Resources/**', '.github/workflows/build.yml']
   pull_request:
+    paths: ['Kaze.*/**', 'Kaze.xcconfig', 'Phone/**', 'Shared/**', 'Watch/**', 'Resources/**', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
