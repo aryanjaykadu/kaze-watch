@@ -9,7 +9,7 @@ export function videoId(text: string) { const m = /(?:youtu\.be\/|[?&]v=|\/(?:sh
 export const videoTrack = (id: string): Track => ({ id: `yt-${id}`, title: 'YouTube video', artist: 'YouTube', album: 'YouTube', duration: 0, url: `https://www.youtube.com/watch?v=${id}`, source: 'youtube' });
 
 let api: Promise<Api> | undefined;
-function load() { return api ??= new Promise<Api>((done, fail) => { if (window.YT?.Player) return done(window.YT); window.onYouTubeIframeAPIReady = () => done(window.YT!); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = undefined; fail(new Error('YouTube could not be reached.')); }; document.head.append(s); }); }
+function load() { return api ??= new Promise<Api>((done, fail) => { if (window.YT?.Player) return done(window.YT); window.onYouTubeIframeAPIReady = () => done(window.YT!); const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; const lost = () => { api = undefined; s.remove(); fail(new Error('YouTube could not be reached. Check your internet.')); }; s.onerror = lost; setTimeout(() => { if (!window.YT?.Player) lost(); }, 15000); document.head.append(s); }); }
 
 /** YouTube's own player, shown on the page as its rules ask. It streams; nothing is saved. */
 export class Tube {

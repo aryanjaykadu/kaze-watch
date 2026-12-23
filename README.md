@@ -15,17 +15,50 @@ A little offline music player that lives in a painted world. Every song has its 
 
 Searching for free music contacts the Internet Archive and Audius. Lyrics are looked up on LRCLIB only when you open them, which sends the song's title and artist. YouTube is contacted only when you play a YouTube link. Nothing else leaves your device.
 
+## Get it
+
+### iPhone
+
+Open [Kaze](https://aryanjaykadu.github.io/kaze-watch/) in Safari, tap **Share**, then **Add to Home Screen**. No Mac or App Store needed. On a paired Apple Watch, Now Playing can play, pause and skip.
+
+### Android phone
+
+Open the same page in Chrome and choose **Install**, or download [kaze-android.apk](https://github.com/aryanjaykadu/kaze-watch/releases/latest/download/kaze-android.apk). Android asks you to allow installs from your browser the first time.
+
+### Android watch
+
+For Wear OS 3 or newer. Watches have no way to open an app file themselves, so a computer sends it over Wi-Fi, once.
+
+1. Download [kaze-android-watch.apk](https://github.com/aryanjaykadu/kaze-watch/releases/latest/download/kaze-android-watch.apk) and Google's [platform tools](https://developer.android.com/tools/releases/platform-tools) on the computer.
+2. On the watch, open **Settings → About → Versions** and tap **Build number** seven times. Menu names vary a little between makers.
+3. In **Settings → Developer options**, turn on **ADB debugging** and **Wireless debugging**, then tap **Pair new device**.
+4. On the computer, use the two addresses and the code that the watch shows:
+
+   ```
+   adb pair 192.168.1.20:37123
+   adb connect 192.168.1.20:41234
+   adb install kaze-android-watch.apk
+   ```
+5. Turn wireless debugging off again.
+
+On the watch, swipe to change songs, turn the crown for volume, hold for costumes and swipe up for everything else. **Add your own** shows an address you can open on any phone or computer on the same Wi-Fi to send songs. **Find free music** saves songs straight to the watch.
+
+### Apple Watch, on its own
+
+Apple only allows apps on a watch through the App Store, TestFlight or a Mac with Xcode, so the native app below can't be installed from a web page.
+
 ## How it is made
 
 | Folder | What is in it |
 | --- | --- |
 | `web` | The player for iPhone, Android and computers. React, Material 3 components, and a landscape painted by a shader. |
 | `core` | Songs, forms and models shared by every version. |
+| `android` | The Android phone app and the native Android watch app. |
 | `ai` | Training for the model that turns a description into music, sound and a body. |
 | `tools` | The code that composed the built-in songs. |
 | `Watch`, `Phone`, `Shared` | The native Apple Watch app and its iPhone companion. |
 
-Run the web player with `npm install` and `npm run dev` inside `web`.
+Run the web player with `npm install` and `npm run dev` inside `web`. For Android, build the web player first, then run `./gradlew assembleDebug` inside `android`.
 
 The listening model is [LAION CLAP](https://huggingface.co/laion/clap-htsat-unfused) with its weights stored in 8 bits. The description model is [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) with a new head. On characters it was never taught, the right kind of music is in its top three choices about 73% of the time, where guessing gives 30%. Both models are Apache-2.0. Components and icons are Google's [Material Web](https://github.com/material-components/material-web) and Material Symbols, also Apache-2.0. The typeface is Zen Maru Gothic, under the SIL Open Font License. The world and the characters are drawn in code for Kaze.
 
@@ -35,7 +68,7 @@ The listening model is [LAION CLAP](https://huggingface.co/laion/clap-htsat-unfu
 
 [![Build Kaze](https://github.com/aryanjaykadu/kaze-watch/actions/workflows/build.yml/badge.svg)](https://github.com/aryanjaykadu/kaze-watch/actions/workflows/build.yml)
 
-Kaze plays MP3s stored on your Apple Watch. Put songs on the watch from your iPhone or a direct download, then leave the phone at home. The two libraries are independent. The watch includes **At the Waterline**, a 36-second instrumental originally synthesized for the Kaze web player.
+Kaze plays MP3s stored on your Apple Watch. Put songs on the watch from your iPhone or a direct download, then leave the phone at home. The two libraries are independent. The watch includes eleven songs composed for Kaze.
 
 ### Get music onto the watch
 
