@@ -10,6 +10,6 @@ root = Path(__file__).resolve().parent.parent; out = root/'Resources'/'art'; out
 for file in sorted((root/'core'/'art').glob('*.webp')):
     picture = Image.open(file)
     if file.stem.startswith('scene-'): picture.convert('RGB').save(out/f'{file.stem}.jpg', quality=86, optimize=True)
-    else: picture.convert('RGBA').quantize(256, method=Image.Quantize.FASTOCTREE).save(out/f'{file.stem}.png', optimize=True)
+    else: picture.convert('RGBA').save(out/f'{file.stem}.png', optimize=True)
 copyfile(root/'core'/'art'/'art.json', out/'art.json')
 print(len(list(out.iterdir())), 'files,', sum(f.stat().st_size for f in out.iterdir())//1024, 'KB')
