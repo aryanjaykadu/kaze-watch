@@ -23,11 +23,11 @@ struct NowPlaying: View {
                                            .init(color: .clear, location: 0.55), .init(color: .black.opacity(0.7), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
                     Listener(outfit: Art.outfit(player.song), awake: live, time: time)
-                        .frame(width: h * 0.4, height: h * 0.4 * 408 / 336).position(x: w / 2, y: h * 0.485)
+                        .frame(width: h * 0.345, height: h * 0.345 * 408 / 336).position(x: w / 2, y: h * 0.475)
                         .onTapGesture { player.toggle() }
                     VStack(spacing: 0) {
-                        Text(player.song.title).font(.system(size: h * 0.082, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.75)
-                        Text(player.connecting ? "Choosing output…" : player.song.artist).font(.system(size: h * 0.058, weight: .semibold, design: .rounded)).lineLimit(1).opacity(0.88)
+                        Text(player.song.title).font(.system(size: h * 0.078, weight: .heavy, design: .rounded)).lineLimit(1).minimumScaleFactor(0.75)
+                        Text(player.connecting ? "Choosing output…" : player.song.artist).font(.system(size: h * 0.054, weight: .semibold, design: .rounded)).lineLimit(1).opacity(0.88)
                         Spacer(minLength: 0)
                         ZStack {
                             if showVolume { Label("\(Int((player.gain * 100).rounded()))%", systemImage: "speaker.wave.2.fill").font(.system(size: 13, weight: .bold, design: .rounded)) }
@@ -46,7 +46,7 @@ struct NowPlaying: View {
                             skip(1, "forward.fill", "Next", w)
                         }.buttonStyle(.plain).padding(.top, 2)
                     }
-                    .padding(.top, h * 0.045).padding(.bottom, h * 0.035).padding(.horizontal, 8)
+                    .padding(.top, h * 0.125).padding(.bottom, h * 0.035).padding(.horizontal, 8)
                     .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
                 }
                 .frame(width: w, height: h)

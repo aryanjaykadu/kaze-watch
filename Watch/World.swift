@@ -1,7 +1,7 @@
 import SwiftUI
 import ImageIO
 
-/// Paintings and characters shared with Kaze on the web and on Android. They live in core/art.
+/// Paintings and characters shared with Kaze on the web and on Android. tools/apple_art.py makes them from core/art.
 enum Art {
     struct Book: Decodable {
         struct Scene: Decodable { let primary, onPrimary, secondaryContainer, onSecondaryContainer: String }
@@ -14,7 +14,7 @@ enum Art {
 
     static func picture(_ name: String) -> CGImage? {
         if let kept = cache.object(forKey: name as NSString) { return kept }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "webp", subdirectory: "art"),
+        guard let url = Bundle.main.url(forResource: name, withExtension: name.hasPrefix("scene-") ? "jpg" : "png", subdirectory: "art"),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
         cache.setObject(image, forKey: name as NSString)
