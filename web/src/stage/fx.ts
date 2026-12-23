@@ -1,8 +1,0 @@
-/** The dial's own sounds, made on the spot. */
-let ctx: AudioContext | undefined;
-const open = () => { try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') void ctx.resume(); } catch { /* silent is fine */ } return ctx; };
-function tone(c: AudioContext, type: OscillatorType, from: number, to: number, length: number, gain: number, at = 0) { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at; o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + length); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + length); o.connect(g).connect(c.destination); o.start(t); o.stop(t + length); }
-export const fx = {
-  tick() { if (!navigator.userActivation?.hasBeenActive) return; navigator.vibrate?.(7); const c = open(); if (c) { tone(c, 'square', 2300, 900, 0.018, 0.035); tone(c, 'sine', 520, 300, 0.035, 0.05); } },
-  slam() { navigator.vibrate?.([28, 40, 14]); const c = open(); if (!c) return; tone(c, 'sine', 190, 38, 0.42, 0.55); tone(c, 'sawtooth', 90, 1500, 0.36, 0.045, 0.07); tone(c, 'sine', 640, 1920, 0.5, 0.06, 0.12); const n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; const f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(400, c.currentTime); f.frequency.exponentialRampToValueAtTime(5200, c.currentTime + 0.4); g.gain.value = 0.16; n.buffer = b; n.connect(f).connect(g).connect(c.destination); n.start(); },
-};

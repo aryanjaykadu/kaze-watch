@@ -1,5 +1,5 @@
 import spec from '../../../core/forms.json';
-import type { Body } from '../dial/creature';
+import type { Body } from '../world/chibi';
 import type { Sound } from '../sound/shaper';
 import type { Track } from '../music/types';
 
@@ -10,7 +10,7 @@ const named = <T,>(keys: string[], values: number[]) => Object.fromEntries(keys.
 const unit = (v: number[]) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
 const from = (v: ArrayLike<number>, centre: number[]) => unit(centre.map((c, i) => v[i] - c));
 
-export const YOU: Form = { id: 'you', name: 'You', line: 'The song as it was made', hue: 108, music: null, sound: named(spec.sound, spec.sound.map(() => 0)), body: named(spec.body, spec.body.map((k) => ({ bulk: 0.35, tall: 0.55, eyes: 0.3 })[k] ?? 0)) };
+export const YOU: Form = { id: 'you', name: 'Just me', line: 'The song as it was made', hue: 152, music: null, sound: named(spec.sound, spec.sound.map(() => 0)), body: named(spec.body, spec.body.map((k) => ({ bulk: 0.35, tall: 0.55, eyes: 0.3 })[k] ?? 0)) };
 export const FORMS: Form[] = [YOU, ...spec.forms.map((f) => ({ ...f, sound: named<Sound>(spec.sound, f.sound), body: named<Body>(spec.body, f.body) }))];
 export const SONGS: Track[] = spec.songs.map((s) => ({ id: `kaze-${s.id}`, title: s.title, artist: 'Kaze', album: s.album, duration: s.duration, url: `${CORE}songs/${s.id}.mp3`, source: 'demo', music: s.music }));
 

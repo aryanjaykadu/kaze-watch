@@ -1,0 +1,3 @@
+// Material Symbols, rounded. Only the ones in use end up in the app.
+const files = import.meta.glob('/node_modules/@material-symbols/svg-500/rounded/{play_arrow-fill,pause-fill,skip_next-fill,skip_previous-fill,shuffle,repeat,repeat_one,favorite,favorite-fill,library_music,library_music-fill,explore,explore-fill,headphones,headphones-fill,add,delete,download,check_circle-fill,lyrics,checkroom,bedtime,bedtime-fill,close,mobile_arrow_down,ios_share,add_box,wand_stars,search,smart_display-fill,open_in_new,arrow_forward}.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+export const ICONS = Object.fromEntries(Object.entries(files).map(([path, svg]) => [path.split('/').pop()!.replace('.svg', ''), /d="([^"]+)"/.exec(svg)![1]]));

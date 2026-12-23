@@ -119,7 +119,8 @@ export class Shaper {
 }
 
 /** Loudness of 24 bands, low to high, thirty times a second. This is what the light dances to. */
-export function bands(mono: Float32Array, sr: number, count = 24) {
+export const BANDS = 24;
+export function bands(mono: Float32Array, sr: number, count = BANDS) {
   const N = 1024, half = N / 2, hop = sr / 30, frames = Math.max(1, Math.floor(mono.length / hop)), out = new Uint8Array(frames * count);
   const win = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(TAU * i / N)), cos = Float32Array.from({ length: half }, (_, i) => Math.cos(TAU * i / N)), sin = Float32Array.from({ length: half }, (_, i) => Math.sin(TAU * i / N));
   const flip = Uint16Array.from({ length: N }, (_, i) => { let r = 0; for (let b = 0; b < 10; b++) if (i & (1 << b)) r |= 512 >> b; return r; });

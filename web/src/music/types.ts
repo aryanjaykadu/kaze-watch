@@ -1,4 +1,4 @@
-export type TrackSource = 'demo' | 'local' | 'audius';
+export type TrackSource = 'demo' | 'local' | 'audius' | 'archive' | 'youtube';
 
 export interface Track {
   id: string;
@@ -14,6 +14,8 @@ export interface Track {
   /** Where the song sits in meaning, once Kaze has listened to it. */
   music?: number[];
   added?: number;
+  /** Set when this song may be saved, and says why. */
+  keep?: string;
 }
 
 export interface LyricLine {

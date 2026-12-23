@@ -185,14 +185,14 @@ who, where, mood = table(WHO, True), table(WHERE), table(MOOD)
 
 # The ten forms on the dial. These are fixed, so their music is described by hand.
 FORMS = [
-    dict(id='goliath', name='Goliath', line='Slow, huge and heavy', hue=95, music='slow heavy epic drums, huge brass, doom, powerful', sound='rate -.62 bass .9 space .35 drive .12', body='bulk 1 tall .85 plates .45 horns .25 eyes .3'),
-    dict(id='volt', name='Volt', line='Everything at top speed', hue=62, music='very fast energetic electronic dance music, drum and bass', sound='rate .7 treble .35 bass .2', body='bulk .12 tall .6 spikes .75 ears .3 eyes .3'),
-    dict(id='wraith', name='Wraith', line='A cathedral with nobody in it', hue=172, music='haunting eerie ethereal ambient music with distant voices', sound='rate -.22 space 1 echo .3 hollow .25', body='bulk .25 tall .7 wisp 1 hood .75 eyes .3'),
-    dict(id='bitwise', name='Bitwise', line='Raised by arcade machines', hue=125, music='8-bit chiptune, retro video game music', sound='crush 1 treble .25 rate .12', body='bulk .5 tall .3 plates 1 ears .35 eyes .3'),
-    dict(id='fathom', name='Fathom', line='Heard from under the sea', hue=190, music='calm deep underwater ambient music, dreamy and slow', sound='muffle .85 wobble .5 space .4 bass .4 rate -.18', body='bulk .75 tall .4 tentacles 1 eyes .65'),
-    dict(id='orbit', name='Orbit', line='The song circles your head', hue=255, music='psychedelic spacey synthesizer music', sound='spin 1 space .35 wobble .15', body='bulk .2 tall .65 eyes 1 horns .3 wisp .3'),
-    dict(id='ember', name='Ember', line='Warm, dusty, late at night', hue=28, music='warm cozy lo-fi hip hop, mellow jazzy piano', sound='muffle .42 drive .28 crush .12 wobble .22 rate -.12', body='bulk .4 tall .5 flame 1 eyes .3'),
-    dict(id='riot', name='Riot', line='Every speaker turned up', hue=4, music='aggressive distorted guitars, loud rock and metal', sound='drive 1 bass .45 treble .2', body='bulk .7 tall .7 horns 1 spikes .6 eyes .3'),
-    dict(id='halo', name='Halo', line='Your song fills a stadium', hue=48, music='triumphant epic orchestral music, heroic and uplifting', sound='space .7 echo .25 bass .4 treble .3', body='bulk .45 tall .85 wings 1 eyes .3'),
-    dict(id='hush', name='Hush', line='The voice steps back', hue=215, music='soft gentle quiet acoustic piano, calm and peaceful', sound='hollow 1 muffle .15 space .2', body='bulk .35 tall .3 ears 1 eyes .3 hood .2'),
+    dict(id='goliath', name='Big bear', line='Slow, warm and heavy', hue=95, music='slow heavy epic drums, huge brass, doom, powerful', sound='rate -.62 bass .9 space .35 drive .12', body='bulk 1 tall .85 plates .45 horns .25 eyes .3'),
+    dict(id='volt', name='Speedy dino', line='Everything a little too fast', hue=62, music='very fast energetic electronic dance music, drum and bass', sound='rate .7 treble .35 bass .2', body='bulk .12 tall .6 spikes .75 ears .3 eyes .3'),
+    dict(id='wraith', name='Little ghost', line='Singing in an empty hall', hue=172, music='haunting eerie ethereal ambient music with distant voices', sound='rate -.22 space 1 echo .3 hollow .25', body='bulk .25 tall .7 wisp 1 hood .75 eyes .3'),
+    dict(id='bitwise', name='Cardboard robot', line='Raised by game consoles', hue=125, music='8-bit chiptune, retro video game music', sound='crush 1 treble .25 rate .12', body='bulk .5 tall .3 plates 1 ears .35 eyes .3'),
+    dict(id='fathom', name='Baby octopus', line='Heard from under the sea', hue=190, music='calm deep underwater ambient music, dreamy and slow', sound='muffle .85 wobble .5 space .4 bass .4 rate -.18', body='bulk .75 tall .4 tentacles 1 eyes .65'),
+    dict(id='orbit', name='Daydreamer', line='The song floats around your head', hue=255, music='psychedelic spacey synthesizer music', sound='spin 1 space .35 wobble .15', body='bulk .2 tall .65 eyes 1 horns .3 wisp .3'),
+    dict(id='ember', name='Campfire', line='Warm and crackly, late at night', hue=28, music='warm cozy lo-fi hip hop, mellow jazzy piano', sound='muffle .42 drive .28 crush .12 wobble .22 rate -.12', body='bulk .4 tall .5 flame 1 eyes .3'),
+    dict(id='riot', name='Tiny dragon', line='Very small, very loud', hue=4, music='aggressive distorted guitars, loud rock and metal', sound='drive 1 bass .45 treble .2', body='bulk .7 tall .7 horns 1 spikes .6 eyes .3'),
+    dict(id='halo', name='Songbird', line='Big open sky, everyone singing', hue=48, music='triumphant epic orchestral music, heroic and uplifting', sound='space .7 echo .25 bass .4 treble .3', body='bulk .45 tall .85 wings 1 eyes .3'),
+    dict(id='hush', name='Quiet bunny', line='The voice tiptoes back', hue=215, music='soft gentle quiet acoustic piano, calm and peaceful', sound='hollow 1 muffle .15 space .2', body='bulk .35 tall .3 ears 1 eyes .3 hood .2'),
 ]

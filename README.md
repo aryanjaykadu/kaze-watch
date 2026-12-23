@@ -1,25 +1,25 @@
 # Kaze
 
-An offline music player on an alien watch. Turn the dial to pick a song, slam it, and that song's alien rises out of the watch and moves to the music.
+A little offline music player that lives in a painted world. Every song has its own place, from a summer meadow to first snow, and a small listener who sleeps until you press play.
 
 **[Open Kaze](https://aryanjaykadu.github.io/kaze-watch/)**. On an iPhone, open it in Safari and choose **Share → Add to Home Screen**. On Android or a computer, tap the download button in the top corner.
 
 ## What it does
 
 - Plays your own MP3, M4A, FLAC, WAV and OGG files with no internet. They stay on your device.
-- Gives every song its own alien, drawn in code, always the same one for the same song.
-- Transforms the sound: slow and huge, underwater, 8-bit, circling your head, or any character you describe, such as "a tired wizard in the rain".
-- Finds songs by feeling. Search for "rainy lonely night" and Kaze listens to your music, on your device, to answer.
-- Has shuffle, repeat, likes, a sleep timer, timed lyrics and free songs from Audius.
-- Works with lock screen and headphone buttons, and with Now Playing on an Apple Watch paired to the iPhone.
+- Finds free music and saves it: Creative Commons albums from the Internet Archive, and Audius songs whose artists allow downloads.
+- Plays YouTube and YouTube Music links in YouTube's own player. These stream and can't be saved.
+- Dresses up the sound. A bear costume makes a song slow and warm, an octopus puts it under the sea, and you can describe anyone, such as "a tired wizard in the rain".
+- Finds songs by feeling. Search your library for "rainy lonely night" and Kaze listens to your music, on your device, to answer.
+- Has shuffle, repeat, likes, a sleep timer and timed lyrics, and works with lock screen, headphone and Apple Watch Now Playing buttons.
 
-Looking up lyrics sends the song's title and artist to LRCLIB, and only when you open the lyrics panel. Finding songs online sends your search to Audius. Nothing else leaves your device.
+Searching for free music contacts the Internet Archive and Audius. Lyrics are looked up on LRCLIB only when you open them, which sends the song's title and artist. YouTube is contacted only when you play a YouTube link. Nothing else leaves your device.
 
 ## How it is made
 
 | Folder | What is in it |
 | --- | --- |
-| `web` | The player for iPhone, Android and computers. React, Three.js and hand-written shaders. |
+| `web` | The player for iPhone, Android and computers. React, Material 3 components, and a landscape painted by a shader. |
 | `core` | Songs, forms and models shared by every version. |
 | `ai` | Training for the model that turns a description into music, sound and a body. |
 | `tools` | The code that composed the built-in songs. |
@@ -27,7 +27,7 @@ Looking up lyrics sends the song's title and artist to LRCLIB, and only when you
 
 Run the web player with `npm install` and `npm run dev` inside `web`.
 
-The listening model is [LAION CLAP](https://huggingface.co/laion/clap-htsat-unfused) with its weights stored in 8 bits. The description model is [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) with a new head. On characters it was never taught, the right kind of music is in its top three choices about 73% of the time, where guessing gives 30%. Both models are Apache-2.0. The typeface is Oxanium, under the SIL Open Font License.
+The listening model is [LAION CLAP](https://huggingface.co/laion/clap-htsat-unfused) with its weights stored in 8 bits. The description model is [MiniLM](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) with a new head. On characters it was never taught, the right kind of music is in its top three choices about 73% of the time, where guessing gives 30%. Both models are Apache-2.0. Components and icons are Google's [Material Web](https://github.com/material-components/material-web) and Material Symbols, also Apache-2.0. The typeface is Zen Maru Gothic, under the SIL Open Font License. The world and the characters are drawn in code for Kaze.
 
 ---
 

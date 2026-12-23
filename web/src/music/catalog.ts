@@ -51,20 +51,6 @@ export function estimatePlainLyrics(input: string, duration: number): Array<{ ti
   });
 }
 
-const AUDIUS_HOSTS = ['https://api.audius.co', 'https://discoveryprovider.audius.co'];
-export async function searchAudius(query: string, signal: AbortSignal) {
-  const params = new URLSearchParams({ query, limit: '20', app_name: 'Kaze' });
-  let last: unknown;
-  for (const host of AUDIUS_HOSTS) {
-    try {
-      const reply = await fetch(`${host}/v1/tracks/search?${params}`, { signal });
-      if (reply.ok) return (((await reply.json()) as { data?: AudiusTrack[] }).data || []).filter((t) => t.is_streamable !== false).map(mapAudiusTrack);
-      last = new Error(`Audius returned ${reply.status}.`);
-    } catch (cause) { if (signal.aborted) throw cause; last = cause; }
-  }
-  throw last instanceof Error ? last : new Error('Audius could not be reached.');
-}
-
 const same = (v: string) => v.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase();
 /** Synced lyrics from LRCLIB. This sends the song's title and artist, so the player only asks when told to. */
 export async function findLyrics(track: Track, signal: AbortSignal): Promise<LyricsResult> {
